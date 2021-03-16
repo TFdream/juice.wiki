@@ -62,7 +62,7 @@ juice.tracing.enable = true
 juice.tracing.pathPatterns = /api/*
 ```
 
-应用启动后，juice-spring-boot-starter会自动注入```juice.tracing.filter.TracingFilter```。
+应用启动后，juice-spring-boot-starter会自动注入```juice.tracing.filter.TracingFilter```，接口响应头会出现一个 ``` X-TraceId ```。
 
 如果希望RestTemplate发送请求时自动携带traceId和spanId，可以在RestTemplate上加上```@DistributedTracing```，如下：
 ```
