@@ -109,5 +109,6 @@ public class SecKillController {
 
 ## 相关资料
 * [Stripe - Scaling your API with rate limiters](https://stripe.com/blog/rate-limiters)
+* [Stripe - rate limiters](https://gist.github.com/ptarjan/e38f45f2dfe601419ca3af937fff574d)
 * [占小狼 - 谈谈限流算法的几种实现](https://www.jianshu.com/p/76cc8ba5ca91)
 
