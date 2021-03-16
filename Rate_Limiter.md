@@ -1,4 +1,10 @@
-限流器
+## 限流
+
+## 限流实现
+juice框架提供了多种限流方式，参见```juice-ratelimiter```模块，提供3种开箱即用限流方案：
+* SemaphoreBasedRateLimiter（单机版限流，基于java Semaphore）；
+* RedisRateLimiter（令牌桶算法实现）；
+* RedisConcurrentRateLimiter（控制全局请求并发量）。
 
 
 ## 使用教程
