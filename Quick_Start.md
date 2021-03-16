@@ -10,7 +10,7 @@
 ### 1、分布式锁
 application.yml增加如下配置：
 ```
-#redis
+# redis
 spring:
   redis:
     database: 0
@@ -57,7 +57,7 @@ spring:
 ### 2、分布式链路追踪
 application.yml增加如下配置：
 ```
-#tracing
+# tracing
 juice.tracing.enable = true
 juice.tracing.pathPatterns = /api/*
 ```
