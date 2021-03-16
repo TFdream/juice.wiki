@@ -3,16 +3,20 @@
 application.yml配置：
 ```
 #redis
-spring.redis.database = 0
-spring.redis.lettuce.pool.max-wait = 5000ms
-spring.redis.lettuce.pool.maxActive = 20
-spring.redis.lettuce.pool.maxIdle = 8
-spring.redis.lettuce.pool.minIdle = 1
-spring.redis.host = localhost
-spring.redis.port = 6379
-spring.redis.password = admin
-spring.redis.ssl = false
-spring.redis.timeout = 3000ms
+spring:
+  redis:
+    database: 0
+    host: localhost
+    password: admin
+    port: 6379
+    ssl: false
+    lettuce:
+      pool:
+        max-wait: 5000ms
+        maxActive: 20
+        maxIdle: 8
+        minIdle: 1
+    timeout: 3000ms
 ```
 
 代码示例：
