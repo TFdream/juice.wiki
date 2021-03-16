@@ -94,4 +94,5 @@ public class SecKillController {
 
 ## 相关资料
 * []()
+* [占小狼 - 谈谈限流算法的几种实现](https://www.jianshu.com/p/76cc8ba5ca91)
 
