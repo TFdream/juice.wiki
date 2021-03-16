@@ -1,6 +1,14 @@
+首先，添加juice-spring-boot-starter依赖：
+```
+<dependency>
+    <groupId>io.infinityclub</groupId>
+    <artifactId>juice-spring-boot-starter</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
 
-### 分布式锁
-application.yml配置：
+### 1、分布式锁
+application.yml增加如下配置：
 ```
 #redis
 spring:
@@ -44,3 +52,13 @@ spring:
         }
         return ResponseDTO.systemError();
     }
+```
+
+### 2、分布式链路追踪
+application.yml增加如下配置：
+```
+#tracing
+juice.tracing.enable = true
+juice.tracing.pathPatterns = /api/*
+```
+
