@@ -13,5 +13,8 @@
 
 ## 相关资料
 * [Distributed locks with Redis](https://redis.io/topics/distlock)
+* [掘金 - 再有人问你分布式锁，这篇文章扔给他](https://juejin.cn/post/6844903688088059912)
+* [知乎 - 分布式锁看这篇就够了](https://zhuanlan.zhihu.com/p/42056183)
+* [小米信息部技术团队- 分布式锁的实现之 redis 篇](https://xiaomi-info.github.io/2019/12/17/redis-distributed-lock/)
 
 
