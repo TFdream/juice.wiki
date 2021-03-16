@@ -68,9 +68,9 @@ public class AppTest {
     @Before
     public void setUp() {
         RateLimiterConfig rateLimiterConfig = RateLimiterConfig.custom()
-                .limitForPeriod(Integer.MAX_VALUE)
-                .limitRefreshPeriod(Duration.ofNanos(10))
-                .timeoutDuration(Duration.ofSeconds(5))
+                .limitForPeriod(20)
+                .limitRefreshPeriod(Duration.ofMillis(1000))
+                .timeoutDuration(Duration.ofSeconds(3))
                 .build();
         semaphoreBasedRateLimiter = new SemaphoreBasedRateLimiter("semaphoreBased",
                 rateLimiterConfig);
