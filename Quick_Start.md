@@ -315,3 +315,54 @@ public class DruidDataSourceConfig {
 
 }
 ```
+
+在代码中动态切换数据源：
+```
+@Component
+public class CustomerBillManager {
+
+    @DSRouting(value = DataSourceKey.MASTER_BYPASS)
+    @Transactional
+    public int deleteBill(Long billId) {
+        int rows = customerOrderBillMapper.updateDelete(billId);
+        int detailRows = customerOrderBillDetailMapper.updateDelete(billId);
+        //删除标记
+        int goodsRows = customerOrderBillGoodsMapper.deleteByBillId(billId);
+        LOG.error("甲方账单-删除账单, billId:{} 删除账单数量:{}, 账单详情数量:{}, 订单商品数量:{}", billId, rows, detailRows, goodsRows);
+        return rows;
+    }
+}
+```
+
+CustomerOrderBillMapper如下：
+```
+@DSRouting(value = DataSourceKey.SLAVE_BYPASS)
+public interface CustomerOrderBillMapper {
+    int deleteByPrimaryKey(Long id);
+
+    int insert(CustomerOrderBill record);
+
+    int insertSelective(CustomerOrderBill record);
+
+    CustomerOrderBill selectByPrimaryKey(Long id);
+
+    List<CustomerOrderBill> selectByCondition(CustomerOrderBillCondition condition);
+
+    int updateByPrimaryKeySelective(CustomerOrderBill record);
+
+    int updateByPrimaryKey(CustomerOrderBill record);
+
+    List<CustomerOrderBill> queryBillList(CustomerBillQueryParam query);
+
+    int updateRemark(@Param("id") Long id, @Param("remark") String remark);
+
+    int updateSettlementState(CustomerOrderBillUpdateCondition condition);
+
+    int updateDelete(@Param("billId") Long billId);
+
+    int updateSendMail(CustomerOrderBillUpdateCondition condition);
+
+    int updateConfirm(CustomerOrderBillUpdateCondition condition);
+
+}
+```
