@@ -1,4 +1,4 @@
-## 限流
+## 限流算法
 
 ## 限流实现
 juice框架提供了多种限流方式，参见```juice-ratelimiter```模块，提供3种开箱即用限流方案：
@@ -36,6 +36,8 @@ spring:
     timeout: 3000ms
 ```
 
+
+```juice-spring-boot-starter```会自动装配```juice-ratelimiter```模块并向Spring容器中注入``` RedisRateLimiter``` 和 ```RedisConcurrentRateLimiter```，开发直接使用这2个类即可，代码如下：
 
 ```
 import juice.contracts.ResultDTO;
