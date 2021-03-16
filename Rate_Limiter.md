@@ -1,7 +1,7 @@
 限流器
 
 
-## 使用
+## 使用教程
 首先，pom.xml添加juice-spring-boot-starter依赖:
 ```
 <dependency>
