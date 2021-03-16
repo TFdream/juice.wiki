@@ -7,6 +7,8 @@
 </dependency>
 ```
 
+示例代码仓库: [juice-samples](https://github.com/TFdream/juice-samples)
+
 ### 1、分布式锁
 application.yml增加redis配置：
 ```
