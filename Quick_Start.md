@@ -8,7 +8,7 @@
 ```
 
 ### 1、分布式锁
-application.yml增加如下配置：
+application.yml增加redis配置：
 ```
 # redis
 spring:
@@ -54,7 +54,45 @@ spring:
     }
 ```
 
-### 2、分布式链路追踪
+### 2、限流器
+```
+/**
+ * @author Ricky Fung
+ */
+public class AppTest {
+
+    private RateLimiter semaphoreBasedRateLimiter;
+    private AtomicRateLimiter atomicRateLimiter;
+    private RedisRateLimiter redisRateLimiter;
+
+    @Before
+    public void setUp() {
+        RateLimiterConfig rateLimiterConfig = RateLimiterConfig.custom()
+                .limitForPeriod(Integer.MAX_VALUE)
+                .limitRefreshPeriod(Duration.ofNanos(10))
+                .timeoutDuration(Duration.ofSeconds(5))
+                .build();
+        semaphoreBasedRateLimiter = new SemaphoreBasedRateLimiter("semaphoreBased",
+                rateLimiterConfig);
+        atomicRateLimiter = new AtomicRateLimiter("atomicBased", rateLimiterConfig);
+        redisRateLimiter = new RedisRateLimiter("", rateLimiterConfig);
+    }
+}
+```
+
+在业务代码调用之前：
+```
+    public ResultDTO seckill() {
+        boolean success = redisRateLimiter.tryAcquire();
+        if (!success) {
+            return ResultDTO.invalidParam("业务繁忙");
+        }
+        //正常业务处理
+        
+    }
+```
+
+### 3、分布式链路追踪
 application.yml增加如下配置：
 ```
 # tracing
