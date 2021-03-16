@@ -10,6 +10,16 @@
 
 当前使用较多的分布式锁方案主要基于redis、zookeeper 提供的功能特性加以封装来实现的，至于这两种锁方案的优缺点这里不赘述了，可以参考InfoQ上这篇文章[如何实现靠谱的分布式锁？](https://www.infoq.cn/article/how-to-implement-distributed-lock)
 
+## juice分布式锁实现
+juice框架提供了基于Redis实现的分布式，参见```juice-lock```模块，它具备以下特性：
+* 同一时刻只能有一个线程持有锁；
+* 锁能够可重入；
+* 不会发生死锁；
+* 具备阻塞锁特性；
+* 高性能
+
+## 使用教程
+
 
 ## 相关资料
 * [Distributed locks with Redis](https://redis.io/topics/distlock)
