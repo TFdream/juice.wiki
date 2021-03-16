@@ -19,6 +19,88 @@ juice框架提供了基于Redis实现的分布式，参见```juice-lock```模块
 * 高性能
 
 ## 使用教程
+首先，pom.xml添加juice-spring-boot-starter依赖:
+```
+<dependency>
+    <groupId>io.infinityclub</groupId>
+    <artifactId>juice-spring-boot-starter</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
+
+application.yml增加redis配置:
+```
+# redis
+spring:
+  redis:
+    database: 0
+    host: localhost
+    password: admin
+    port: 6379
+    ssl: false
+    lettuce:
+      pool:
+        max-wait: 5000ms
+        maxActive: 20
+        maxIdle: 8
+        minIdle: 1
+    timeout: 3000ms
+```
+
+```juice-spring-boot-starter```会自动装配```juice-lock```模块并向Spring容器中注入```DistributedLockClient```，开发直接使用DistributedLockClient类即可，代码如下：
+
+```
+import juice.contracts.ResultDTO;
+import juice.lock.DistributedLock;
+import juice.lock.DistributedLockClient;
+import juice.util.RandomUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * 分布式锁示例
+ * @author Ricky Fung
+ */
+@RestController
+@RequestMapping("/api/dist-lock")
+public class DistributedLockController {
+    private final Logger LOG = LoggerFactory.getLogger(this.getClass());
+
+    @Resource
+    private DistributedLockClient distributedLockClient;
+
+    @GetMapping("/submit")
+    public ResultDTO submit(@RequestParam("productId") Integer productId) {
+        String key = String.format("lock:%s", productId);
+        DistributedLock lock = distributedLockClient.getLock(key);
+        boolean success = lock.tryLock(0, 10, TimeUnit.SECONDS);
+        if (!success) {
+            LOG.info("商品秒杀-提交请求, productId={} 加锁失败, key={}", productId, key);
+            return ResultDTO.invalidParam("加锁失败");
+        }
+        try {
+            //模拟业务处理逻辑
+            long time = RandomUtils.nextLong(1, 10);
+            TimeUnit.SECONDS.sleep(time);
+            
+            LOG.info("商品秒杀-提交请求, productId={} 加锁成功", productId);
+            return ResultDTO.ok();
+        } catch (Exception e) {
+            LOG.error("商品秒杀-提交请求异常", e);
+        } finally {
+            lock.unlock();
+        }
+        return ResultDTO.systemError();
+    }
+}
+```
 
 
 ## 相关资料
