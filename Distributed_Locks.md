@@ -18,6 +18,9 @@ juice框架提供了基于Redis实现的分布式，参见```juice-lock```模块
 * 具备阻塞锁特性；
 * 高性能
 
+
+完整示例代码[juice-samples](https://github.com/TFdream/juice-samples)
+
 ## 使用教程
 首先，pom.xml添加juice-spring-boot-starter依赖:
 ```
