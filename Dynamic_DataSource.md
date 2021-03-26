@@ -19,7 +19,7 @@
 </dependency>
 ```
 
-### 2.数据源配置
+### 2.application.yml配置
 application.yml增加如下配置：
 ```
 spring:
@@ -107,8 +107,7 @@ mybatis:
 
 ```
 
-### java代码配置：
-java代码配置：
+### 3.数据源配置
 ```
 package juice.samples.config;
 
@@ -232,3 +231,46 @@ public class JuiceApplication {
     }
 }
 ```
+
+### 4.使用@DSRouting
+在需要切换数据源的类或者方法上加上 @DSRouting 注解即可，优先级：方法 > 类 > 包配置；
+
+加在类上：
+```
+@DSRouting(DataSourceKey.MASTER_MEMBER)
+public interface MemberMapper {
+
+}
+```
+
+或者在方法上：
+```
+@Component
+public class MemberManager {
+    private final Logger LOG = LoggerFactory.getLogger(this.getClass());
+
+    @Resource
+    private MemberMapper memberMapper;
+
+    @DSRouting(DataSourceKey.MASTER_MEMBER)
+    public Member findById(Long id) {
+        return memberMapper.selectByPrimaryKey(id);
+    }
+
+}
+```
+
+结合@Transactional一起使用，如下：
+```
+    @DSRouting(value = DataSourceKey.MASTER_BYPASS)
+    @Transactional
+    public int deleteBill(Long billId) {
+        int rows = customerOrderBillMapper.updateDelete(billId);
+        int detailRows = customerOrderBillDetailMapper.updateDelete(billId);
+        //删除标记
+        int goodsRows = customerOrderBillGoodsMapper.deleteByBillId(billId);
+        LOG.info("甲方账单-删除账单, billId:{} 删除账单数量:{}, 账单详情数量:{}, 订单商品数量:{}", billId, rows, detailRows, goodsRows);
+        return rows;
+    }
+```
+
