@@ -1,6 +1,6 @@
 动态数据源使用示例。
 
-完整示例代码[juice-samples](https://github.com/TFdream/juice-samples)
+完整示例代码: [juice-samples](https://github.com/TFdream/juice-samples)
 
 ### 1.添加依赖
 首先，添加```juice-dynamic-datasource```依赖：
