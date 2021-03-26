@@ -56,6 +56,7 @@ public class RestTemplateConfig {
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
     <property name="projectName" value="@project.artifactId@" />
+    <property name="LOG_LEVEL" value="INFO" />
     <property name="LOG_PATH" value="logs/${projectName}"/>
     <property name="LOG_FILE_NAME" value="${projectName}"/>
     <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{X-TraceId}] %-5level %logger - %msg%n"/>
@@ -101,10 +102,29 @@ public class RestTemplateConfig {
         </encoder>
     </appender>
 
-    <root level="INFO">
-        <appender-ref ref="CONSOLE"/>
-        <appender-ref ref="FILE"/>
-        <appender-ref ref="LOGSTASH"/>
+    <!--async appender-->
+    <appender name ="asyncLogStash" class= "ch.qos.logback.classic.AsyncAppender">
+        <discardingThreshold >0</discardingThreshold>
+        <queueSize>256</queueSize>
+        <appender-ref ref ="LOGSTASH"/>
+    </appender>
+
+    <appender name ="asyncFile" class= "ch.qos.logback.classic.AsyncAppender">
+        <discardingThreshold >0</discardingThreshold>
+        <queueSize>256</queueSize>
+        <appender-ref ref ="FILE"/>
+    </appender>
+
+    <appender name ="asyncConsole" class= "ch.qos.logback.classic.AsyncAppender">
+        <discardingThreshold >0</discardingThreshold>
+        <queueSize>128</queueSize>
+        <appender-ref ref ="CONSOLE"/>
+    </appender>
+
+    <root level="${LOG_LEVEL}">
+        <appender-ref ref="asyncLogStash"/>
+        <appender-ref ref="asyncFile"/>
+        <appender-ref ref="asyncConsole"/>
     </root>
 
     <logger name="juice" level="DEBUG" />
