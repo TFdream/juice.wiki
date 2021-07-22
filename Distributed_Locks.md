@@ -116,6 +116,8 @@ public class DistributedLockController {
 ### 2、MultiLock
 代码如下：
 ```
+    @Resource
+    private DistributedLockManager distributedLockManager;
 
     @GetMapping("/multi-lock")
     public ResultDTO multiLock(@RequestParam(value = "productId", required = false) Integer productId) {
@@ -152,6 +154,8 @@ public class DistributedLockController {
 ### 3、RedLock
 代码如下：
 ```
+    @Resource
+    private DistributedLockManager distributedLockManager;
 
     @GetMapping("/red-lock")
     public ResultDTO redLock(@RequestParam(value = "productId", required = false) Integer productId) {
@@ -163,7 +167,7 @@ public class DistributedLockController {
         DistributedLock lock2 = distributedLockManager.getLock(String.format("red_lock:%s_%s", productId, 2));
         DistributedLock lock3 = distributedLockManager.getLock(String.format("red_lock:%s_%s", productId, 3));
 
-        RedLock redLock = new RedLock(lock1, lock2, lock3);
+        DistributedLock redLock = new RedLock(lock1, lock2, lock3);
         boolean success = redLock.tryLock(0, 10, TimeUnit.SECONDS);
         if (!success) {
             LOG.info("分布式锁-红锁-提交请求, productId={} 加锁失败", productId);
