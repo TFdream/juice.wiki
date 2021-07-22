@@ -52,7 +52,7 @@ spring:
 
 ```juice-spring-boot-starter```会自动装配```juice-lock```模块并向Spring容器中注入```DistributedLockClient```，开发直接使用DistributedLockClient类即可。
 
-### 1、简单使用
+### 1、DistributedLock
 代码如下：
 ```
 import juice.contracts.ResultDTO;
