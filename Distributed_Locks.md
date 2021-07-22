@@ -50,12 +50,15 @@ spring:
     timeout: 3000ms
 ```
 
-```juice-spring-boot-starter```会自动装配```juice-lock```模块并向Spring容器中注入```DistributedLockClient```，开发直接使用DistributedLockClient类即可，代码如下：
+```juice-spring-boot-starter```会自动装配```juice-lock```模块并向Spring容器中注入```DistributedLockClient```，开发直接使用DistributedLockClient类即可。
 
+### 1、简单使用
+代码如下：
 ```
 import juice.contracts.ResultDTO;
 import juice.lock.DistributedLock;
-import juice.lock.DistributedLockClient;
+import juice.lock.DistributedLockManager;
+import juice.lock.RedLock;
 import juice.util.RandomUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -76,13 +79,18 @@ import java.util.concurrent.TimeUnit;
 public class DistributedLockController {
     private final Logger LOG = LoggerFactory.getLogger(this.getClass());
 
-    @Resource
-    private DistributedLockClient distributedLockClient;
+    private int maxWaitTime = 3;
 
-    @GetMapping("/submit")
-    public ResultDTO submit(@RequestParam("productId") Integer productId) {
+    @Resource
+    private DistributedLockManager distributedLockManager;
+
+    @GetMapping("/lock")
+    public ResultDTO lock(@RequestParam(value = "productId", required = false) Integer productId) {
+        if (productId == null) {
+            return ResultDTO.invalidParam("productId必传");
+        }
         String key = String.format("lock:%s", productId);
-        DistributedLock lock = distributedLockClient.getLock(key);
+        DistributedLock lock = distributedLockManager.getLock(key);
         boolean success = lock.tryLock(0, 10, TimeUnit.SECONDS);
         if (!success) {
             LOG.info("商品秒杀-提交请求, productId={} 加锁失败, key={}", productId, key);
@@ -90,9 +98,9 @@ public class DistributedLockController {
         }
         try {
             //模拟业务处理逻辑
-            long time = RandomUtils.nextLong(1, 10);
+            long time = RandomUtils.nextLong(1, maxWaitTime);
             TimeUnit.SECONDS.sleep(time);
-            
+
             LOG.info("商品秒杀-提交请求, productId={} 加锁成功", productId);
             return ResultDTO.ok();
         } catch (Exception e) {
@@ -105,6 +113,77 @@ public class DistributedLockController {
 }
 ```
 
+### 2、MultiLock
+代码如下：
+```
+
+    @GetMapping("/multi-lock")
+    public ResultDTO multiLock(@RequestParam(value = "productId", required = false) Integer productId) {
+        if (productId == null) {
+            return ResultDTO.invalidParam("productId必传");
+        }
+
+        DistributedLock lock1 = distributedLockManager.getLock(String.format("multi_lock:%s_%s", productId, 1));
+        DistributedLock lock2 = distributedLockManager.getLock(String.format("multi_lock:%s_%s", productId, 2));
+        DistributedLock lock3 = distributedLockManager.getLock(String.format("multi_lock:%s_%s", productId, 3));
+
+        DistributedLock multiLock = distributedLockManager.getMultiLock(lock1, lock2, lock3);
+        boolean success = multiLock.tryLock(0, 10, TimeUnit.SECONDS);
+        if (!success) {
+            LOG.info("分布式锁-多锁-提交请求, productId={} 加锁失败", productId);
+            return ResultDTO.invalidParam("加锁失败");
+        }
+        try {
+            //模拟业务处理逻辑
+            long time = RandomUtils.nextLong(1, maxWaitTime);
+            TimeUnit.SECONDS.sleep(time);
+
+            LOG.info("分布式锁-多锁-提交请求, productId={} 加锁成功", productId);
+            return ResultDTO.ok();
+        } catch (Exception e) {
+            LOG.error("分布式锁-多锁-提交请求异常", e);
+        } finally {
+            multiLock.unlock();
+        }
+        return ResultDTO.systemError();
+    }
+```
+
+### 3、RedLock
+代码如下：
+```
+
+    @GetMapping("/red-lock")
+    public ResultDTO redLock(@RequestParam(value = "productId", required = false) Integer productId) {
+        if (productId == null) {
+            return ResultDTO.invalidParam("productId必传");
+        }
+
+        DistributedLock lock1 = distributedLockManager.getLock(String.format("red_lock:%s_%s", productId, 1));
+        DistributedLock lock2 = distributedLockManager.getLock(String.format("red_lock:%s_%s", productId, 2));
+        DistributedLock lock3 = distributedLockManager.getLock(String.format("red_lock:%s_%s", productId, 3));
+
+        RedLock redLock = new RedLock(lock1, lock2, lock3);
+        boolean success = redLock.tryLock(0, 10, TimeUnit.SECONDS);
+        if (!success) {
+            LOG.info("分布式锁-红锁-提交请求, productId={} 加锁失败", productId);
+            return ResultDTO.invalidParam("加锁失败");
+        }
+        try {
+            //模拟业务处理逻辑
+            long time = RandomUtils.nextLong(1, maxWaitTime);
+            TimeUnit.SECONDS.sleep(time);
+
+            LOG.info("分布式锁-红锁-提交请求, productId={} 加锁成功", productId);
+            return ResultDTO.ok();
+        } catch (Exception e) {
+            LOG.error("分布式锁-红锁-提交请求异常", e);
+        } finally {
+            redLock.unlock();
+        }
+        return ResultDTO.systemError();
+    }
+```
 
 ## 相关资料
 * [Distributed locks with Redis](https://redis.io/topics/distlock)
