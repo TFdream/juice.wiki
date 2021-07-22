@@ -130,6 +130,8 @@ public class DistributedLockController {
         DistributedLock lock3 = distributedLockManager.getLock(String.format("multi_lock:%s_%s", productId, 3));
 
         DistributedLock multiLock = distributedLockManager.getMultiLock(lock1, lock2, lock3);
+        //DistributedLock multiLock = new MultiLock(lock1, lock2, lock3);
+
         boolean success = multiLock.tryLock(0, 10, TimeUnit.SECONDS);
         if (!success) {
             LOG.info("分布式锁-多锁-提交请求, productId={} 加锁失败", productId);
