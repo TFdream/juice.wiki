@@ -114,6 +114,8 @@ public class DistributedLockController {
 ```
 
 ### 2、MultiLock
+某些场景下我们需要同时加N把锁，只有当这N把锁都加锁成功了 才执行某段代码，此时就可以使用```MultiLock```。
+
 代码如下：
 ```
     @Resource
