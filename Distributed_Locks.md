@@ -193,6 +193,66 @@ public class DistributedLockController {
     }
 ```
 
+## 二、注解方式
+第一步：
+```
+/**
+ * @author Ricky Fung
+ */
+//激活分布式锁
+@EnableDistributedLock
+//激活动态数据源
+@EnableDynamicDataSource
+@SpringBootApplication
+public class JuiceApplication {
+
+    public static void main(String[] args) {
+        ConfigurableApplicationContext context = SpringApplication.run(JuiceApplication.class, args);
+        System.out.println(context);
+    }
+}
+
+```
+
+第二步，在需要加锁的地方使用 @DLock 注解，key支持SpEL表达式。
+```
+/**
+ * 分布式锁示例
+ * @author Ricky Fung
+ */
+@RestController
+@RequestMapping("/api/dist-lock")
+public class DistributedLockController {
+    private final Logger LOG = LoggerFactory.getLogger(this.getClass());
+
+    private int maxWaitTime = 20;
+
+    private int leaseTime = 45;
+
+    @Resource
+    private DistributedLockManager distributedLockManager;
+
+    @DLock(prefix = "lock:sec_kill", key = "#productId + '_' + #skuId", leaseTime = 15, timeUnit = TimeUnit.SECONDS)
+    @GetMapping("/stock")
+    public ResultDTO lockStock(@RequestParam(value = "productId", required = false) Integer productId,
+                               @RequestParam(value = "skuId", required = false) Integer skuId) {
+        LOG.info("商品秒杀【注解配置】-提交请求开始, productId={}, skuId={}", productId, skuId);
+        try {
+            //模拟业务处理逻辑
+            long time = RandomUtils.nextLong(1, maxWaitTime);
+            TimeUnit.SECONDS.sleep(time);
+
+            LOG.info("商品秒杀【注解配置】-提交请求, productId={} 加锁成功", productId);
+            return ResultDTO.ok();
+        } catch (Exception e) {
+            LOG.error("商品秒杀【注解配置】-提交请求异常", e);
+        }
+        return ResultDTO.systemError();
+    }
+}
+```
+
+
 ## 相关资料
 * [Distributed locks with Redis](https://redis.io/topics/distlock)
 * [掘金 - 再有人问你分布式锁，这篇文章扔给他](https://juejin.cn/post/6844903688088059912)
